@@ -1,4 +1,6 @@
 import base64
+import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -12,6 +14,20 @@ from ..styles import get_style_prompt, get_style_config
 
 OUTPUT_BASE = Path(__file__).parent.parent.parent / "output"
 OUTPUT_BASE.mkdir(parents=True, exist_ok=True)
+
+_active_panels = 0
+_active_panels_lock = threading.Lock()
+
+
+def _panel_log(panel_number: int, event: str, started: float, **fields: object) -> None:
+    """Temporary wall-clock timing log for diagnosing slow batch generation."""
+    elapsed = time.perf_counter() - started
+    details = " ".join(f"{key}={value}" for key, value in fields.items())
+    print(
+        f"[PANEL_TIMING] panel={panel_number:02d} event={event} "
+        f"elapsed={elapsed:.2f}s {details}".rstrip(),
+        flush=True,
+    )
 
 
 def _get_session_dir(session_id: str | None = None) -> Path:
@@ -98,6 +114,13 @@ def _generate_single_panel(
     language: str | None = None,
 ) -> dict:
     """Internal: generate one panel (prompt optimize → image gen). No tool_context."""
+    global _active_panels
+    panel_started = time.perf_counter()
+    with _active_panels_lock:
+        _active_panels += 1
+        active = _active_panels
+    _panel_log(panel_number, "panel_start", panel_started, active=active)
+
     if session_dir is None:
         session_dir = _get_session_dir()
     if language is None:
@@ -105,28 +128,52 @@ def _generate_single_panel(
     client = genai.Client()
 
     # Step 1: Optimize the image prompt
-    optimizer_response = client.models.generate_content(
-        model="gemini-3-flash-preview",
-        contents=[PROMPT_OPTIMIZER.format(
-            style=get_style_prompt(style),
-            face_description=face_description,
-            outfit=outfit,
-            character_expression=character_expression,
-            scene_description=scene_description,
-            camera_angle=camera_angle,
-            mood=mood,
-            dialogue=dialogue,
-            dialogue_type=dialogue_type,
-            language=language,
-        )],
-        config=types.GenerateContentConfig(
-            thinking_config=types.ThinkingConfig(thinking_level="minimal"),
-        ),
+    optimizer_started = time.perf_counter()
+    _panel_log(panel_number, "optimizer_start", panel_started)
+    try:
+        optimizer_response = client.models.generate_content(
+            model="gemini-3-flash-preview",
+            contents=[PROMPT_OPTIMIZER.format(
+                style=get_style_prompt(style),
+                face_description=face_description,
+                outfit=outfit,
+                character_expression=character_expression,
+                scene_description=scene_description,
+                camera_angle=camera_angle,
+                mood=mood,
+                dialogue=dialogue,
+                dialogue_type=dialogue_type,
+                language=language,
+            )],
+            config=types.GenerateContentConfig(
+                thinking_config=types.ThinkingConfig(thinking_level="minimal"),
+            ),
+        )
+    except Exception as e:
+        _panel_log(
+            panel_number,
+            "optimizer_error",
+            panel_started,
+            step_seconds=f"{time.perf_counter() - optimizer_started:.2f}",
+            error=repr(e),
+        )
+        with _active_panels_lock:
+            _active_panels -= 1
+            active = _active_panels
+        _panel_log(panel_number, "panel_end", panel_started, active=active)
+        raise
+    _panel_log(
+        panel_number,
+        "optimizer_done",
+        panel_started,
+        step_seconds=f"{time.perf_counter() - optimizer_started:.2f}",
     )
     optimized_prompt = optimizer_response.text.strip()
 
     # Step 2: Generate the image
     style_cfg = get_style_config(style)
+    image_started = time.perf_counter()
+    _panel_log(panel_number, "image_api_start", panel_started)
     try:
         image_response = client.models.generate_content(
             model="gemini-3.1-flash-image-preview",
@@ -135,6 +182,12 @@ def _generate_single_panel(
                 response_modalities=["TEXT", "IMAGE"],
                 image_config=types.ImageConfig(aspect_ratio=style_cfg["aspect_ratio"], image_size="1K"),
             ),
+        )
+        _panel_log(
+            panel_number,
+            "image_api_done",
+            panel_started,
+            step_seconds=f"{time.perf_counter() - image_started:.2f}",
         )
 
         for part in image_response.candidates[0].content.parts:
@@ -151,11 +204,19 @@ def _generate_single_panel(
                 # Upload to GCS
                 gcs_url = ""
                 if session_id:
+                    upload_started = time.perf_counter()
                     try:
                         gcs_url = upload_panel(session_id, filename, raw_bytes)
-                    except Exception:
-                        pass  # fall back to local file
+                        _panel_log(
+                            panel_number,
+                            "gcs_done",
+                            panel_started,
+                            step_seconds=f"{time.perf_counter() - upload_started:.2f}",
+                        )
+                    except Exception as e:
+                        _panel_log(panel_number, "gcs_error", panel_started, error=repr(e))
 
+                _panel_log(panel_number, "panel_success", panel_started)
                 return {
                     "status": "success",
                     "panel_number": panel_number,
@@ -165,10 +226,23 @@ def _generate_single_panel(
                     "optimized_prompt": optimized_prompt[:300],
                 }
 
+        _panel_log(panel_number, "no_image_error", panel_started)
         return {"status": "error", "panel_number": panel_number, "message": "No image in response"}
 
     except Exception as e:
+        _panel_log(
+            panel_number,
+            "image_api_error",
+            panel_started,
+            step_seconds=f"{time.perf_counter() - image_started:.2f}",
+            error=repr(e),
+        )
         return {"status": "error", "panel_number": panel_number, "message": str(e)}
+    finally:
+        with _active_panels_lock:
+            _active_panels -= 1
+            active = _active_panels
+        _panel_log(panel_number, "panel_end", panel_started, active=active)
 
 
 def generate_all_panels(panels_json: str, style: str = "k-webtoon", tool_context: Optional[object] = None) -> dict:

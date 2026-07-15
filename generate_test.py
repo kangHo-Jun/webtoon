@@ -123,7 +123,7 @@ Leave empty space at top-right for a speech bubble."""
 
 SCENE: 민수 stands on stage at the hackathon, completely shocked. His mouth is open,
 eyes wide behind his glasses. A spotlight shines on him. The big screen behind shows
-"1st Place — MangstoonAI" in bold letters. Confetti is falling.
+"1st Place — 대산AI" in bold letters. Confetti is falling.
 His laptop is still clutched under one arm. The audience is cheering (shown as silhouettes).
 He looks like he can't believe this is happening.
 

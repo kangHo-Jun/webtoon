@@ -3,6 +3,7 @@ import base64
 import json
 import os
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def get_runner() -> InMemoryRunner:
 # ---------------------------------------------------------------------------
 # FastAPI app
 # ---------------------------------------------------------------------------
-app = FastAPI(title="MangstoonAI Backend")
+app = FastAPI(title="대산AI Backend")
 
 app.add_middleware(
     CORSMiddleware,
@@ -151,12 +152,16 @@ async def _run_agent_stream_events(
             # Tool call (agent requesting a tool)
             fc = getattr(part, "function_call", None)
             if fc:
+                print(f"[AGENT_DEBUG] tool_call name={fc.name} author={event.author}", flush=True)
                 yield _sse({
                     "type": "tool_call",
                     "name": fc.name,
                     "args": dict(fc.args) if fc.args else {},
                     "author": event.author,
                 })
+
+            if hasattr(part, "text") and part.text:
+                print(f"[AGENT_DEBUG] text author={event.author} content={part.text[:200]!r}", flush=True)
 
             # Tool response (tool returning result)
             fr = getattr(part, "function_response", None)
@@ -238,6 +243,8 @@ async def generate_stream(
     selfie: UploadFile | None = File(default=None),
 ):
     async def event_gen():
+        request_started = time.perf_counter()
+        print("[PIPELINE_TIMING] event=request_start elapsed=0.00s endpoint=generate_stream", flush=True)
         runner = get_runner()
         character_description = ""
 
@@ -280,6 +287,11 @@ async def generate_stream(
 
         yield _sse({"type": "status", "message": "Creating storyboard..."})
 
+        storyboard_started = time.perf_counter()
+        print(
+            f"[PIPELINE_TIMING] event=storyboard_start elapsed={storyboard_started - request_started:.2f}s",
+            flush=True,
+        )
         story_result = {}
         async for event_data in _run_agent_stream_events(
             runner=runner,
@@ -294,6 +306,12 @@ async def generate_stream(
             elif isinstance(event_data, dict):
                 # Final captured result
                 story_result = event_data
+
+        print(
+            f"[PIPELINE_TIMING] event=storyboard_done elapsed={time.perf_counter() - request_started:.2f}s "
+            f"step_seconds={time.perf_counter() - storyboard_started:.2f}",
+            flush=True,
+        )
 
         storyboard = story_result.get("storyboard", {})
         panels_meta = storyboard.get("panels", [])
@@ -391,7 +409,13 @@ async def generate_stream(
                 result = {"status": "error", "panel_number": panel_meta["panel_number"], "message": str(e)}
             await queue.put((result, panel_meta))
 
+        panels_started = time.perf_counter()
         tasks = [asyncio.create_task(gen_one_queued(p)) for p in panels_meta]
+        print(
+            f"[PIPELINE_TIMING] event=panels_submitted elapsed={panels_started - request_started:.2f}s "
+            f"count={len(tasks)}",
+            flush=True,
+        )
 
         for _ in range(len(panels_meta)):
             gen_result, meta = await queue.get()
@@ -400,6 +424,11 @@ async def generate_stream(
             yield _sse({"type": "panel", "panel": panel_data})
 
         await asyncio.gather(*tasks)
+        print(
+            f"[PIPELINE_TIMING] event=request_done elapsed={time.perf_counter() - request_started:.2f}s "
+            f"panels_seconds={time.perf_counter() - panels_started:.2f}",
+            flush=True,
+        )
         yield _sse({"type": "done", "session_id": session_id})
 
     return StreamingResponse(

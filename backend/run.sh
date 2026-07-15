@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run MangstoonAI backend with uv
+# Run 대산AI backend with uv
 # Usage: ./run.sh [--reload]
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
-echo "🌀 Starting MangstoonAI backend at http://localhost:8000"
+echo "🌀 Starting 대산AI backend at http://localhost:8000"
 echo "   Docs: http://localhost:8000/docs"
 echo ""
 

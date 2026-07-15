@@ -310,7 +310,7 @@ export default function Home() {
       <div className="topbar">
         <div style={{ display: "flex", alignItems: "baseline" }}>
           <span className="topbar-logo" style={{ cursor: "pointer" }} onClick={handleReset}>
-            Mangstoon<span>AI</span>
+            대산<span>AI</span>
           </span>
           {phase === 0 && (
             <span className="topbar-sub">AI Webtoon Generator</span>
@@ -335,7 +335,7 @@ export default function Home() {
       {phase === 0 && (
         <div className="hero-page fade-in">
           <div>
-            <div className="hero-title">Mangstoon<span>AI</span></div>
+            <div className="hero-title">대산<span>AI</span></div>
             <div className="hero-subtitle">Your fantasy, illustrated.</div>
           </div>
           <div className="hero-styles">

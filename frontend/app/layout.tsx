@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MangstoonAI — 당신의 망상을 웹툰으로",
+  title: "대산AI — 당신의 망상을 웹툰으로",
   description: "AI가 당신의 망상을 한국 웹툰으로 만들어드립니다",
   icons: {
     icon: [

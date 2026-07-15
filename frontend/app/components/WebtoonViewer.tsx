@@ -275,7 +275,7 @@ export default function WebtoonViewer({
       <div className="panel-grid-header">
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <div className="panel-grid-label">
-            Mangstoon · {styleName || "K-Webtoon"}
+            대산AI · {styleName || "K-Webtoon"}
           </div>
           {panels.length > 0 && (
             <span className="panel-grid-count" style={{ margin: 0 }}>

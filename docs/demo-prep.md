@@ -1,4 +1,4 @@
-# MangstoonAI — Demo Prep & Submission Guide
+# 대산AI — Demo Prep & Submission Guide
 
 ## Links
 
@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| Team Name | MangstoonAI |
+| Team Name | 대산AI |
 | Team Members | Jaeho Shin (@jays0606) |
 | Project Description | See below |
 | Public GitHub Repository | https://github.com/jays0606/mangstoon_ai |
@@ -25,7 +25,7 @@
 ### Project Description (copy-paste):
 
 ```
-MangstoonAI turns any story into a full webtoon in under 1 minute.
+대산AI turns any story into a full webtoon in under 1 minute.
 
 Users type a short fantasy (망상), upload a selfie, and pick an art style. Gemini 3.1 Pro acts as a creative director — extracting the character from the selfie and decomposing the story into a 5-act, 20-panel storyboard with scene descriptions, camera angles, mood, and dialogue. Gemini Flash Image then generates all 20 panels in parallel. Users can multi-select panels and edit them with natural language ("make the final scenes more romantic").
 

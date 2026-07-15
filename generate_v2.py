@@ -66,7 +66,7 @@ Include a small thought bubble above his head containing: "남은 시간 1시간
 {CHAR_MC}
 
 SCENE: 민수 on stage, completely shocked. Mouth open, eyes wide behind glasses.
-Spotlight on him. Screen behind: "1st Place — MangstoonAI". Confetti falling.
+Spotlight on him. Screen behind: "1st Place — 대산AI". Confetti falling.
 Laptop under one arm. Cheering crowd silhouettes. He can't believe it.
 Camera: wide medium shot, dramatic stage lighting. Golden lights, blue ambient.
 Dynamic slight dutch angle.

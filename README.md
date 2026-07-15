@@ -1,4 +1,4 @@
-# MangstoonAI — AI Webtoon Generator
+# 대산AI — AI Webtoon Generator
 
 > **3rd Place — Gemini 3 Seoul Hackathon (Feb 28, 2026) — $20,000 Google Cloud Credits**
 
@@ -12,9 +12,9 @@ Turn your wildest fantasy into a full webtoon — starring yourself — in under
 
 ## What is 망상?
 
-In Korean, **망상** (mangstoon) means your wildest, most embarrassing fantasy — the one you replay in your head but would never tell anyone.
+In Korean, **망상** (daesan) means your wildest, most embarrassing fantasy — the one you replay in your head but would never tell anyone.
 
-MangstoonAI turns that into a scroll-style Korean webtoon. Type your story, upload a selfie, pick an art style, and watch as AI generates a 20+ panel webtoon where **you** are the main character. Then edit any panel with natural language.
+대산AI turns that into a scroll-style Korean webtoon. Type your story, upload a selfie, pick an art style, and watch as AI generates a 20+ panel webtoon where **you** are the main character. Then edit any panel with natural language.
 
 ---
 
