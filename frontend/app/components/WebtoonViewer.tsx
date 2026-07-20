@@ -16,18 +16,18 @@ type Props = {
 };
 
 const PANEL_GRADIENTS = [
-  "linear-gradient(160deg, #e8e4dc, #ddd8ce)",
-  "linear-gradient(160deg, #e4e4ec, #d8d8e8)",
-  "linear-gradient(160deg, #ece8e0, #e4dcd0)",
-  "linear-gradient(160deg, #e0e8e8, #d4e0e0)",
-  "linear-gradient(160deg, #ece4ec, #e4d8e8)",
-  "linear-gradient(160deg, #e4e4ec, #dcdce8)",
-  "linear-gradient(160deg, #ece4e4, #e8d8d8)",
-  "linear-gradient(160deg, #e4ece4, #d8e4d8)",
-  "linear-gradient(160deg, #e8e4ec, #dcd4e4)",
-  "linear-gradient(160deg, #e4e8ec, #d8dce4)",
-  "linear-gradient(160deg, #ece8e0, #e4dcd0)",
-  "linear-gradient(160deg, #e4e8ec, #d8dce4)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
+  "linear-gradient(160deg, #efe9de, #f5f0e8)",
 ];
 
 function getChapter(panelNumber: number): number {
@@ -157,8 +157,8 @@ export default function WebtoonViewer({
           outlineOffset: isSelected ? "2px" : undefined,
           boxShadow: isSelected
             ? selectedPanels.length > 1
-              ? "0 0 14px rgba(255, 214, 10, 0.18)"
-              : "0 0 14px rgba(255, 45, 85, 0.2)"
+              ? "0 0 14px rgba(232, 165, 90, 0.18)"
+              : "0 0 14px rgba(204, 120, 92, 0.2)"
             : undefined,
         }}
         onClick={(e) => {
@@ -205,7 +205,7 @@ export default function WebtoonViewer({
                   zIndex: 10,
                   fontSize: 9,
                   fontWeight: 700,
-                  color: "#000",
+                  color: "#141413",
                   fontFamily: "var(--font-mono)",
                 }}
               >
@@ -223,7 +223,7 @@ export default function WebtoonViewer({
               <div style={{
                 fontFamily: "var(--font-mono)",
                 fontSize: "7px",
-                color: "rgba(17,17,17,0.25)",
+                color: "#8e8b82",
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
                 marginTop: 2,
@@ -233,7 +233,7 @@ export default function WebtoonViewer({
               <div style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "9px",
-                color: "rgba(17,17,17,0.3)",
+                color: "#8e8b82",
                 textAlign: "center",
                 padding: "0 12px",
                 lineHeight: 1.4,
@@ -255,7 +255,7 @@ export default function WebtoonViewer({
               style={{
                 fontFamily: "var(--font-mono)",
                 fontSize: "10px",
-                color: "rgba(17,17,17,0.15)",
+                color: "#8e8b82",
                 letterSpacing: "0.06em",
               }}
             >
@@ -275,7 +275,7 @@ export default function WebtoonViewer({
       <div className="panel-grid-header">
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <div className="panel-grid-label">
-            대산AI · {styleName || "K-Webtoon"}
+            대산AI · {styleName || "한국 웹툰"}
           </div>
           {panels.length > 0 && (
             <span className="panel-grid-count" style={{ margin: 0 }}>
@@ -403,10 +403,10 @@ export default function WebtoonViewer({
                 left: 0,
                 right: 0,
                 padding: "2px 6px",
-                background: "rgba(0,0,0,0.65)",
+                background: "rgba(24,23,21,0.65)",
                 fontFamily: "var(--font-mono)",
                 fontSize: "8px",
-                color: "rgba(255,255,255,0.7)",
+                color: "#a09d96",
                 letterSpacing: "0.06em",
                 textAlign: "center",
               }}>

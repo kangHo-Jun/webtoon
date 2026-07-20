@@ -67,11 +67,11 @@ const EDIT_EXAMPLES = [
 
 // ── Act color palette ─────────────────────────────────────────────────────────
 const ACT_COLORS: Record<string, string> = {
-  "Setup":          "rgba(99,102,241,0.85)",
-  "Rising Action":  "#C8860A",
-  "Climax":         "#D4002A",
-  "Resolution":     "#1A8C42",
-  "Epilogue":       "rgba(139,92,246,0.85)",
+  "Setup":          "#5db8a6",
+  "Rising Action":  "#e8a55a",
+  "Climax":         "#c64545",
+  "Resolution":     "#5db872",
+  "Epilogue":       "#cc785c",
 };
 
 // ── Storyboard card ───────────────────────────────────────────────────────────
@@ -135,7 +135,7 @@ function StoryboardCard({
               fontSize: "11px",
               padding: "3px 10px",
               borderRadius: 20,
-              background: "rgba(17,17,17,0.05)",
+              background: "rgba(20,20,19,0.05)",
               border: "1px solid var(--border)",
               color: "var(--dim)",
               letterSpacing: "0.04em",
@@ -160,7 +160,7 @@ function StoryboardCard({
         >
           {acts.map(([act, panels]) => {
             const w = (panels.length / total) * 100;
-            const color = ACT_COLORS[act] ?? "rgba(100,100,100,0.6)";
+            const color = ACT_COLORS[act] ?? "#6c6a64";
             const isActive = activeAct === act;
             return (
               <div
@@ -187,7 +187,7 @@ function StoryboardCard({
           {acts.map(([act, panels]) => {
             const w = (panels.length / total) * 100;
             const isActive = activeAct === act;
-            const color = ACT_COLORS[act] ?? "rgba(100,100,100,0.6)";
+            const color = ACT_COLORS[act] ?? "#6c6a64";
             return (
               <div
                 key={act}

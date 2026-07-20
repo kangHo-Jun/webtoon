@@ -26,27 +26,26 @@ export type Phase = 0 | 1 | 2;
 
 export type Style = {
   id: string;
-  emoji: string;
   title: string;
   desc: string;
 };
 
 export const STYLES: Style[] = [
-  { id: "k-webtoon", emoji: "\uD83C\uDDF0\uD83C\uDDF7", title: "K-Webtoon", desc: "Korean webtoon style" },
-  { id: "anime", emoji: "\uD83C\uDDEF\uD83C\uDDF5", title: "Anime", desc: "Japanese anime style" },
-  { id: "comic", emoji: "\uD83C\uDDFA\uD83C\uDDF8", title: "Comic", desc: "American comic style" },
-  { id: "cinematic", emoji: "\uD83C\uDFAC", title: "Cinematic", desc: "Cinematic manhwa style" },
+  { id: "k-webtoon", title: "한국 웹툰", desc: "세로 스크롤에 최적화된 컬러 채색 스타일" },
+  { id: "anime", title: "일본 애니메이션", desc: "셀화풍 선 중심 표현" },
+  { id: "comic", title: "미국 코믹스", desc: "굵은 잉킹과 하프톤" },
+  { id: "cinematic", title: "시네마틱 만화", desc: "영화적 조명과 구도로 극적인 장면 연출" },
 ];
 
 const STORY_SUGGESTIONS = [
   // K-Webtoon: modern Seoul romance + tech
-  "I'm a broke developer who wins the Gemini hackathon in Seoul. Google flies me business class to Mountain View. I give a keynote at Google I/O. Backstage, I bump into a famous K-pop idol — turns out she's super into AI. We exchange numbers. We start dating.",
+  "나는 동네 자재상 사장이다. 새벽에 걸려온 전화 한 통으로 대형 건설사와 억대 계약을 따낸다. 공장까지 관계자들이 직접 찾아와 브리핑을 요청하고, 갑자기 전국구 자재 유통망을 갖춘 회사로 성장한다...",
   // Anime: isekai fantasy adventure
-  "I fall asleep at my desk after a 48-hour coding sprint and wake up in a fantasy world where programming is magic. My Python skills make me the most powerful sorcerer in the kingdom. I assemble a party of warriors, storm the demon king's castle, and defeat him with a perfectly optimized algorithm.",
+  "나는 창고에서 밤샘 재고 정리를 하다 깜빡 잠든다. 눈을 뜨니 벽돌, 시멘트, 철근이 사람처럼 말을 걸어온다. 이들과 함께 부실 공사 현장을 돌아다니며 문제를 해결하는 자재 히어로가 된다...",
   // Comic: superhero action
-  "I'm a broke college student in New York who gets bitten by a radioactive USB stick. I gain the power to hack any system with my mind. The FBI recruits me, I stop a global cyberattack, save the president, and get a medal at the White House. Marvel calls — they want my life rights.",
+  "나는 무명 자재 유통업체 대표다. AI로 자재 가격을 예측하는 시스템을 만들었더니 예측이 족족 들어맞는다. 대형 건설사들이 줄줄이 연락해오고, 업계 뉴스에 내 이름이 오르내리기 시작한다...",
   // Cinematic: dark thriller noir
-  "I'm a night-shift taxi driver in Gangnam who accidentally picks up a mysterious passenger carrying a briefcase worth billions. The Korean mafia is after us. A high-speed chase through neon-lit Seoul streets. I outrun them all, deliver the briefcase, and disappear into the night as a legend.",
+  "나는 새벽 배송 트럭을 모는 자재 기사다. 폭우 속 긴급 발주가 들어와 현장에 자재를 실어 나르는데, 알고 보니 그 현장은 무너지기 직전이었고 내 배송이 대형 사고를 막는다...",
 ];
 
 export default function Home() {
@@ -63,6 +62,7 @@ export default function Home() {
 
   // Story input state (lifted here so it persists across phases)
   const [story, setStory] = useState("");
+  const [numPanels, setNumPanels] = useState(6);
   const [selfieFile, setSelfieFile] = useState<File | null>(null);
   const [selfiePreview, setSelfiePreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -97,6 +97,7 @@ export default function Home() {
     if (!story.trim()) return;
     const formData = new FormData();
     formData.append("story", story.trim());
+    formData.append("num_panels", String(numPanels));
     if (selectedStyle) formData.append("style", selectedStyle.id);
     if (selfieFile) formData.append("selfie", selfieFile);
     pendingFormRef.current = formData;
@@ -291,6 +292,7 @@ export default function Home() {
     setStoryTitle("");
     setSessionId("");
     setStory("");
+    setNumPanels(6);
     setSelfieFile(null);
     setSelfiePreview(null);
   };
@@ -303,6 +305,7 @@ export default function Home() {
   };
 
   const donePanels = panels.filter((p) => p.status === "done").length;
+  const activeStyle = selectedStyle ?? STYLES[0];
 
   return (
     <main style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
@@ -339,17 +342,30 @@ export default function Home() {
             <div className="hero-subtitle">Your fantasy, illustrated.</div>
           </div>
           <div className="hero-styles">
-            {STYLES.map((s) => (
-              <div
-                key={s.id}
-                className="hero-style-card"
-                onClick={() => handleSelectStyle(s)}
-              >
-                <span className="hero-style-flag">{s.emoji}</span>
-                <span className="hero-style-title">{s.title}</span>
-                <span className="hero-style-desc">{s.desc}</span>
+            {[STYLES.slice(0, 2), STYLES.slice(2, 4)].map((row, rowIndex) => (
+              <div className={`hero-style-row hero-style-row-${rowIndex + 1}`} key={rowIndex}>
+                {row.map((s) => {
+                  const isSelected = activeStyle.id === s.id;
+                  return (
+                    <div
+                      key={s.id}
+                      className={`hero-style-card hero-style-card-${s.id}${isSelected ? " selected" : ""}`}
+                      onClick={() => setSelectedStyle(s)}
+                    >
+                      {isSelected && <span className="hero-style-badge">추천</span>}
+                      <span className="hero-style-title">{s.title}</span>
+                      <span className="hero-style-desc">{s.desc}</span>
+                    </div>
+                  );
+                })}
               </div>
             ))}
+          </div>
+          <div className="hero-style-action">
+            <span className="hero-style-selection">{activeStyle.title} 선택됨</span>
+            <button className="hero-style-start" onClick={() => handleSelectStyle(activeStyle)}>
+              이 스타일로 시작
+            </button>
           </div>
         </div>
       )}
@@ -359,17 +375,17 @@ export default function Home() {
         <div className="story-page fade-in">
           <div className="story-container">
             <button className="story-back" onClick={() => { setPhase(0); setSelectedStyle(null); }}>
-              &larr; Back to styles
+              &larr; 스타일 다시 선택
             </button>
 
             <div className="story-heading">
-              What&apos;s your <span>fantasy</span>?
+              당신의 <span>상상</span>은?
             </div>
 
             <textarea
               className="story-textarea"
               rows={4}
-              placeholder={"Enter your fantasy story...\ne.g. I win the hackathon, fly business class to Google I/O, meet Sundar Pichai"}
+              placeholder={"상상 스토리를 입력하세요...\n건축자재는 대산으로... 대산 Ai"}
               value={story}
               onChange={(e) => setStory(e.target.value)}
               onKeyDown={(e) => {
@@ -394,6 +410,23 @@ export default function Home() {
               ))}
             </div>
 
+            <div className="panel-count-selector">
+              <span className="panel-count-label">웹툰 컷 수</span>
+              <div className="panel-count-options">
+                {[6, 12, 16, 22].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    className={`panel-count-option${numPanels === count ? " selected" : ""}`}
+                    aria-pressed={numPanels === count}
+                    onClick={() => setNumPanels(count)}
+                  >
+                    {count}컷
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Selfie upload */}
             <div className="selfie-upload">
               <button
@@ -403,7 +436,7 @@ export default function Home() {
                 {selfiePreview ? (
                   <img
                     src={selfiePreview}
-                    alt="selfie"
+                    alt="셀카"
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 ) : (
@@ -422,11 +455,11 @@ export default function Home() {
                   style={{
                     fontFamily: "var(--font-body)",
                     fontSize: "14px",
-                    color: selfieFile ? "var(--green)" : "rgba(17, 17, 17, 0.5)",
+                    color: selfieFile ? "var(--success)" : "var(--dim)",
                     letterSpacing: "0.01em",
                   }}
                 >
-                  {selfieFile ? "Character photo set \u2713" : "Upload your photo (optional \u2014 makes you the main character)"}
+                  {selfieFile ? "주인공 셀카 등록 완료 \u2713" : "셀카 업로드 (선택 \u2014 당신이 주인공이 됩니다)"}
                 </div>
                 {selfieFile && (
                   <button
@@ -441,7 +474,7 @@ export default function Home() {
                       fontFamily: "var(--font-mono)",
                     }}
                   >
-                    {"\u2715"} Remove
+                    {"\u2715"} 삭제
                   </button>
                 )}
               </div>
@@ -453,7 +486,7 @@ export default function Home() {
               disabled={!story.trim()}
               onClick={handleGenerate}
             >
-              Generate Webtoon
+              웹툰 생성하기
             </button>
           </div>
         </div>

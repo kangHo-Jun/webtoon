@@ -91,7 +91,7 @@ User's story:
 {user_story}"""
 
 
-def decompose_story(user_story: str, num_panels: int = 30, style: str = "k-webtoon") -> dict:
+def decompose_story(user_story: str, num_panels: int = 6, style: str = "k-webtoon") -> dict:
     """Analyze a user's fantasy and produce a structured webtoon storyboard as JSON.
 
     Calls Gemini 3 Flash (low thinking) to act as a professional webtoon writer. Takes the user's
@@ -104,7 +104,7 @@ def decompose_story(user_story: str, num_panels: int = 30, style: str = "k-webto
 
     Args:
         user_story: The user's fantasy/delusion scenario in free text. Any language.
-        num_panels: Target number of panels. Default 30 for rich stories, minimum 6.
+        num_panels: Target number of panels. Default 6, minimum 6.
 
     Returns:
         dict with 'storyboard' containing the full structured JSON storyboard,

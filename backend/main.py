@@ -240,8 +240,12 @@ def _build_panel_response(gen_result: dict, meta: dict, characters: dict) -> dic
 async def generate_stream(
     story: str = Form(...),
     style: str = Form(default="k-webtoon"),
+    num_panels: int = Form(default=6),
     selfie: UploadFile | None = File(default=None),
 ):
+    allowed_panel_counts = (6, 12, 16, 22)
+    num_panels = min(allowed_panel_counts, key=lambda count: abs(count - num_panels))
+
     async def event_gen():
         request_started = time.perf_counter()
         print("[PIPELINE_TIMING] event=request_start elapsed=0.00s endpoint=generate_stream", flush=True)
@@ -282,6 +286,7 @@ async def generate_stream(
         # 3. Decompose story via agent — stream agent events (thinking, tool calls)
         style_name = STYLE_NAMES.get(style, "Korean Webtoon")
         agent_prompt = f"Create a webtoon in {style_name} style.\n\nStory: {story}"
+        agent_prompt += f"\nCreate exactly {num_panels} panels. Call decompose_story with num_panels={num_panels}."
         if character_description:
             agent_prompt += f"\n\nProtagonist appearance: {character_description}"
 
